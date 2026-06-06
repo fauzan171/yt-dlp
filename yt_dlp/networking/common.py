@@ -578,7 +578,7 @@ class Response(io.IOBase):
             return headers[0]
         return ', '.join(headers)
 
-    # The following methods are for compatability reasons and are deprecated
+    # The following methods are for compatibility reasons and are deprecated
     @property
     def code(self):
         deprecation_warning('Response.code is deprecated, use Response.status', stacklevel=2)
