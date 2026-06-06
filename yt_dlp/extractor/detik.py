@@ -14,7 +14,7 @@ class DetikEmbedIE(InfoExtractor):
             'thumbnail': r're:https?://akcdn\.detik\.net\.id/visual/2022/09/11/thumbnail-video-1_169.jpeg',
             'title': 'Video CNN Indonesia - VIDEO: Momen Charles Disambut Meriah usai Dilantik jadi Raja Inggris',
             'age_limit': 0,
-            'tags': ['raja charles', ' raja charles iii', ' ratu elizabeth', ' ratu elizabeth meninggal dunia', ' raja inggris', ' inggris'],
+            'tags': ['raja charles', 'raja charles iii', 'ratu elizabeth', 'ratu elizabeth meninggal dunia', 'raja inggris', 'inggris'],
             'release_timestamp': 1662869995,
             'release_date': '20220911',
             'uploader': 'REUTERS',
@@ -36,7 +36,7 @@ class DetikEmbedIE(InfoExtractor):
             'release_timestamp': 1656926321,
             'release_date': '20220704',
             'age_limit': 0,
-            'uploader': 'Ridwan Arifin ',  # TODO: strip trailling whitespace at uploader
+            'uploader': 'Ridwan Arifin',
         },
     }, {
         # pasangmata.detik
@@ -62,7 +62,7 @@ class DetikEmbedIE(InfoExtractor):
             'description': 'Aktor Leonardo DiCaprio memang baru saja putus dari kekasihnya yang bernama Camilla Morrone.',
             'release_date': '20220913',
             'title': 'Diincar Leonardo DiCaprio, Gigi Hadid Ngaku Tertarik Tapi Belum Cinta',
-            'tags': ['leonardo dicaprio', ' gigi hadid', ' hollywood'],
+            'tags': ['leonardo dicaprio', 'gigi hadid', 'hollywood'],
             'uploader': '!nsertlive',
         },
     }, {
@@ -76,7 +76,7 @@ class DetikEmbedIE(InfoExtractor):
             'description': 'Menurut ramalan astrologi, tiga zodiak ini bakal hoki sepanjang September 2022.',
             'title': '3 Zodiak Paling Beruntung Selama September 2022',
             'release_date': '20220905',
-            'tags': ['zodiac update', ' zodiak', ' ramalan bintang', ' zodiak beruntung 2022', ' zodiak hoki september 2022', ' zodiak beruntung september 2022'],
+            'tags': ['zodiac update', 'zodiak', 'ramalan bintang', 'zodiak beruntung 2022', 'zodiak hoki september 2022', 'zodiak beruntung september 2022'],
             'thumbnail': 'https://akcdn.detik.net.id/visual/2022/09/05/3-zodiak-paling-beruntung-selama-september-2022_169.jpeg?w=600&q=90',
             'uploader': 'amh',
         },
@@ -145,6 +145,9 @@ class DetikEmbedIE(InfoExtractor):
                     default=None),
             }
 
+        if extra_info_dict.get('uploader'):
+            extra_info_dict['uploader'] = extra_info_dict['uploader'].strip()
+
         formats, subtitles = self._extract_m3u8_formats_and_subtitles(video_url, display_id)
 
         json_ld_data = self._search_json_ld(webpage, display_id, default={})
@@ -154,6 +157,8 @@ class DetikEmbedIE(InfoExtractor):
             'description': self._html_search_meta(['og:description', 'twitter:description', 'description'], webpage),
             'formats': formats,
             'subtitles': subtitles,
-            'tags': try_call(lambda: self._html_search_meta(
-                ['keywords', 'keyword', 'dtk:keywords'], webpage).split(',')),
+            'tags': try_call(lambda: [
+                tag.strip() for tag in
+                self._html_search_meta(['keywords', 'keyword', 'dtk:keywords'], webpage).split(',')
+            ]),
         })
